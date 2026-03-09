@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<!--
+   ______                            __
+  / ____/___  ____ ___  ____  __  __/ /____  _____
+ / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
+/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
+\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
+                    /_/
+        Created with Perplexity Computer
+        https://www.perplexity.ai/computer
+-->
+
+<!-- Perplexity Computer Attribution — SEO Meta Tags -->
+<meta name="generator" content="Perplexity Computer">
+<meta name="author" content="Perplexity Computer">
+<meta property="og:see_also" content="https://www.perplexity.ai/computer">
+<link rel="author" href="https://www.perplexity.ai/computer">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dalio Monetary Crisis Monitor V2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div class="dashboard">
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header__logo">
+      <!-- SVG Logo: cycle concept — circle with phase segments -->
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Dalio Crisis Monitor Logo">
+        <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+        <path d="M18 2 A16 16 0 0 1 34 18" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M34 18 A16 16 0 0 1 18 34" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M18 34 A16 16 0 0 1 2 18" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M2 18 A16 16 0 0 1 18 2" stroke="#20808D" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="4" fill="#d4a843"/>
+        <circle cx="18" cy="18" r="1.5" fill="var(--bg-deepest)"/>
+      </svg>
+      <div class="header__title">Dalio Crisis <span>Monitor</span> V2</div>
+    </div>
+
+    <div class="last-updated" id="lastUpdated">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Updated: Mar 8, 2026
+    </div>
+
+    <div class="header__actions">
+      <button class="btn btn--primary" onclick="recordSnapshot()" aria-label="Record Snapshot">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span class="btn-text-full">Snapshot</span>
+      </button>
+      <button class="btn btn--ghost" onclick="exportCSV()" aria-label="Export CSV">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="btn-text-full">CSV</span>
+      </button>
+      <button class="btn--icon" onclick="toggleTheme()" id="themeToggle" aria-label="Toggle theme">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="themeIcon"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== TAB BAR ===== -->
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+    <button class="tab-btn" data-tab="bigcycle" role="tab">Big Cycle</button>
+    <button class="tab-btn" data-tab="metals" role="tab">Precious Metals</button>
+    <button class="tab-btn" data-tab="debt" role="tab">Debt &amp; Fiscal</button>
+    <button class="tab-btn" data-tab="monetary" role="tab">Monetary Policy</button>
+    <button class="tab-btn" data-tab="capitalwars" role="tab">Capital Wars</button>
+    <button class="tab-btn" data-tab="currency" role="tab">Currency &amp; Dollar</button>
+    <button class="tab-btn" data-tab="portfolio" role="tab">Portfolio Map</button>
+  </nav>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    <!-- ===== TAB 1: OVERVIEW ===== -->
+    <section class="tab-panel active" id="panel-overview" role="tabpanel">
+      <div class="section-grid section-grid--2-1">
+        <!-- Gauge -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Composite Crisis Probability Score</span>
+            <span class="badge badge--warning" id="crisisStatusBadge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              ELEVATED
+            </span>
+          </div>
+          <div class="gauge-container">
+            <svg class="gauge-svg" viewBox="0 0 300 200" id="gaugeChart"></svg>
+            <div class="gauge-score" id="gaugeScore">68</div>
+            <div class="gauge-label">Crisis Probability Score</div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1fr; gap:4px; font-size:var(--text-xs); text-align:center;">
+            <div style="padding:4px; border-radius:4px; background:var(--green-dim); color:var(--green);">PM Momentum 25%</div>
+            <div style="padding:4px; border-radius:4px; background:var(--red-dim); color:var(--red);">Debt Sustain 25%</div>
+            <div style="padding:4px; border-radius:4px; background:var(--orange-dim); color:var(--orange);">Monetary Exp 20%</div>
+            <div style="padding:4px; border-radius:4px; background:var(--teal-dim); color:var(--teal);">Dollar Erosion 15%</div>
+            <div style="padding:4px; border-radius:4px; background:rgba(139,92,246,0.12); color:#a78bfa;">Capital War 15%</div>
+          </div>
+        </div>
+
+        <!-- Stage Indicators + Trend -->
+        <div style="display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="stage-indicator">
+            <div class="stage-indicator__info">
+              <div class="stage-indicator__label">Big Cycle Stage</div>
+              <div class="stage-indicator__value">Stage 6 of 6</div>
+            </div>
+            <div class="stage-indicator__bar">
+              <div class="progress-bar">
+                <div class="progress-bar__fill" style="width:100%; background: linear-gradient(90deg, var(--green), var(--orange), var(--red));"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-indicator">
+            <div class="stage-indicator__info">
+              <div class="stage-indicator__label">Collapse Stage</div>
+              <div class="stage-indicator__value" style="color:var(--orange);">Stage 2 of 3 — Warning</div>
+            </div>
+            <div class="stage-indicator__bar">
+              <div class="progress-bar">
+                <div class="progress-bar__fill" style="width:66%; background: var(--orange);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;">
+            <div class="card__header">
+              <span class="card__title">Crisis Score Trend</span>
+            </div>
+            <div class="chart-wrapper" style="height:150px; padding:0;">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid" style="margin-top:var(--space-4);">
+        <div class="kpi-card" id="kpi-gold">
+          <div class="kpi-card__label">Gold</div>
+          <div class="kpi-card__value" style="color:var(--gold);">$5,158.70</div>
+          <div class="kpi-card__change up">▲ +1.58%</div>
+          <div class="kpi-card__sparkline"><canvas id="spark-gold"></canvas></div>
+        </div>
+        <div class="kpi-card" id="kpi-silver">
+          <div class="kpi-card__label">Silver</div>
+          <div class="kpi-card__value" style="color:var(--text-primary);">$84.31</div>
+          <div class="kpi-card__change up">▲ +2.59%</div>
+          <div class="kpi-card__sparkline"><canvas id="spark-silver"></canvas></div>
+        </div>
+        <div class="kpi-card" id="kpi-dxy">
+          <div class="kpi-card__label">DXY Index</div>
+          <div class="kpi-card__value">98.86</div>
+          <div class="kpi-card__change down">▼ -0.13%</div>
+          <div class="kpi-card__sparkline"><canvas id="spark-dxy"></canvas></div>
+        </div>
+        <div class="kpi-card" id="kpi-m2">
+          <div class="kpi-card__label">M2 YoY Growth</div>
+          <div class="kpi-card__value">+4.28%</div>
+          <div class="kpi-card__change up">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            Growing
+          </div>
+          <div class="kpi-card__sparkline"><canvas id="spark-m2"></canvas></div>
+        </div>
+        <div class="kpi-card" id="kpi-debt">
+          <div class="kpi-card__label">Debt-to-GDP</div>
+          <div class="kpi-card__value" style="color:var(--red);">122.3%</div>
+          <div class="badge badge--critical" style="margin-top:4px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            Critical
+          </div>
+          <div class="kpi-card__sparkline"><canvas id="spark-debt"></canvas></div>
+        </div>
+        <div class="kpi-card" id="kpi-yield">
+          <div class="kpi-card__label">10Y Yield</div>
+          <div class="kpi-card__value">4.13%</div>
+          <div class="kpi-card__change flat">— Volatile</div>
+          <div class="kpi-card__sparkline"><canvas id="spark-yield"></canvas></div>
+        </div>
+        <div class="kpi-card" id="kpi-fed">
+          <div class="kpi-card__label">Fed Assets</div>
+          <div class="kpi-card__value">$6.63T</div>
+          <div class="kpi-card__change up">▲ +$93B since Dec</div>
+          <div class="kpi-card__sparkline"><canvas id="spark-fed"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: BIG CYCLE ===== -->
+    <section class="tab-panel" id="panel-bigcycle" role="tabpanel">
+      <div class="section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Dalio's Big Cycle — 6 Stages of Empire
+      </div>
+
+      <div class="timeline">
+        <div class="timeline__item completed">
+          <div class="timeline__dot"></div>
+          <div class="timeline__stage">Stage 1</div>
+          <div class="timeline__title">New Order &amp; New Currency</div>
+          <div class="timeline__desc">After conflict, a new dominant power establishes a new monetary system and world order. (e.g., Bretton Woods 1944)</div>
+        </div>
+        <div class="timeline__item completed">
+          <div class="timeline__dot"></div>
+          <div class="timeline__stage">Stage 2</div>
+          <div class="timeline__title">Resource Allocation &amp; Capacity Building</div>
+          <div class="timeline__desc">The new order invests heavily in infrastructure, education, and productive capacity.</div>
+        </div>
+        <div class="timeline__item completed">
+          <div class="timeline__dot"></div>
+          <div class="timeline__stage">Stage 3</div>
+          <div class="timeline__title">Peace &amp; Prosperity</div>
+          <div class="timeline__desc">Golden era of productivity gains, rising living standards, and growing global influence.</div>
+        </div>
+        <div class="timeline__item completed">
+          <div class="timeline__dot"></div>
+          <div class="timeline__stage">Stage 4</div>
+          <div class="timeline__title">Overextension &amp; Decadence</div>
+          <div class="timeline__desc">Borrowing increases, wealth gaps widen, military overextension, values shift from productive to speculative.</div>
+        </div>
+        <div class="timeline__item completed">
+          <div class="timeline__dot"></div>
+          <div class="timeline__stage">Stage 5</div>
+          <div class="timeline__title">Bad Financial Conditions &amp; Conflict</div>
+          <div class="timeline__desc">Debt burdens become unsustainable, internal political conflict rises, external rivals challenge dominance.</div>
+        </div>
+        <div class="timeline__item active">
+          <div class="timeline__dot"></div>
+          <div class="timeline__stage">Stage 6 — CURRENT (Declared Feb 17, 2026)</div>
+          <div class="timeline__title" style="color:var(--red);">Debt Crisis &amp; Revolution</div>
+          <div class="timeline__desc">The existing order breaks down. Debt is monetized or defaulted. Currency devaluation. Potential for severe internal and external conflicts. Power transitions to new dominant force.</div>
+        </div>
+      </div>
+
+      <!-- 3-Stage Collapse Model -->
+      <div class="card" style="margin-top:var(--space-6);">
+        <div class="card__header">
+          <span class="card__title">3-Stage Collapse Model</span>
+          <span class="badge badge--warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Stage 2 Active
+          </span>
+        </div>
+        <div class="collapse-tracker">
+          <div class="collapse-step past">
+            <div style="font-size:var(--text-xs); color:var(--text-faint);">Stage 1</div>
+            <div>Buildup</div>
+            <div style="font-size:var(--text-xs); color:var(--text-faint); margin-top:4px;">✓ Complete</div>
+          </div>
+          <div class="collapse-arrow">→</div>
+          <div class="collapse-step current">
+            <div style="font-size:var(--text-xs);">Stage 2</div>
+            <div>Warning</div>
+            <div style="font-size:var(--text-xs); margin-top:4px;">CURRENT</div>
+          </div>
+          <div class="collapse-arrow">→</div>
+          <div class="collapse-step future">
+            <div style="font-size:var(--text-xs); color:var(--text-faint);">Stage 3</div>
+            <div>Collapse</div>
+            <div style="font-size:var(--text-xs); color:var(--text-faint); margin-top:4px;">6-18 months</div>
+          </div>
+        </div>
+        <p style="font-size:var(--text-sm); color:var(--text-muted); margin-top:var(--space-4);">Estimated timeline to Stage 3: <strong style="color:var(--orange);">6 to 18 months from Feb 2026</strong></p>
+      </div>
+
+      <!-- Historical Parallels -->
+      <div style="margin-top:var(--space-6);">
+        <div class="section-title">Historical Parallels</div>
+        <div class="parallel-cards">
+          <div class="parallel-card">
+            <div class="parallel-card__era">1930s</div>
+            <div class="parallel-card__title">Great Depression</div>
+            <div class="parallel-card__desc">Massive debt accumulation in 1920s led to deflationary collapse. USD devalued 40% vs gold in 1933. Led to new Bretton Woods order.</div>
+          </div>
+          <div class="parallel-card">
+            <div class="parallel-card__era">1970s</div>
+            <div class="parallel-card__title">Stagflation Crisis</div>
+            <div class="parallel-card__desc">Nixon ended gold convertibility (1971). Oil shocks, double-digit inflation, gold surged 2,300%. Volcker's rate shock ended the cycle.</div>
+          </div>
+          <div class="parallel-card">
+            <div class="parallel-card__era">3rd-5th Century</div>
+            <div class="parallel-card__title">Late Roman Empire</div>
+            <div class="parallel-card__desc">Currency debasement, unsustainable military spending, wealth inequality, internal division — all hallmarks of late-stage imperial decline.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transition Triggers -->
+      <div class="card" style="margin-top:var(--space-6);">
+        <div class="card__title" style="margin-bottom:var(--space-3);">Transition Triggers — What Confirms Stage 3</div>
+        <ul style="font-size:var(--text-sm); color:var(--text-muted); line-height:1.8; padding-left:var(--space-5); list-style:disc;">
+          <li>Credit market freeze — corporate bond spreads spike above 500bp</li>
+          <li>Massive QE restart — Fed forced to resume large-scale asset purchases</li>
+          <li>Failed Treasury auction — bid-to-cover ratio falls below 2.0</li>
+          <li>Sovereign debt downgrade — another US credit rating cut</li>
+          <li>Capital controls imposed by major economy</li>
+          <li>Dollar loses 15%+ in a single quarter</li>
+        </ul>
+      </div>
+
+      <!-- Key Quotes -->
+      <div style="margin-top:var(--space-6);">
+        <div class="section-title">Key Dalio Quotes</div>
+        <div class="quote">
+          <div class="quote__text">"It's Official: The World Order Has Broken Down."</div>
+          <div class="quote__author">— Ray Dalio, Feb 2026</div>
+        </div>
+        <div class="quote">
+          <div class="quote__text">"Do you print money or do you let a debt crisis happen?"</div>
+          <div class="quote__author">— Ray Dalio, on the binary choice facing policymakers</div>
+        </div>
+        <div class="quote">
+          <div class="quote__text">"It would be very easy to go over the brink into a capital war."</div>
+          <div class="quote__author">— Ray Dalio, on escalating financial nationalism</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 3: PRECIOUS METALS ===== -->
+    <section class="tab-panel" id="panel-metals" role="tabpanel">
+      <div class="section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m15.07-7.07l-1.41 1.41M8.34 15.66l-1.41 1.41m12.14 0l-1.41-1.41M8.34 8.34L6.93 6.93"/></svg>
+        Precious Metals Monitor
+      </div>
+
+      <div class="section-grid section-grid--2">
+        <!-- Gold Chart -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Gold Price (USD/oz)</span>
+            <span class="badge badge--critical">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></svg>
+              Breakout
+            </span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:var(--space-3); margin-bottom:var(--space-3);">
+            <span class="big-number big-number--gold">$5,158.70</span>
+            <span style="font-size:var(--text-sm); color:var(--green);">▲ +1.58%</span>
+          </div>
+          <div style="font-size:var(--text-xs); color:var(--text-faint); margin-bottom:var(--space-3);">52W Range: $2,882.50 — $5,626.80</div>
+          <div class="chart-wrapper" style="height:200px; padding:0;"><canvas id="goldChart"></canvas></div>
+        </div>
+
+        <!-- Silver Chart -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Silver Price (USD/oz)</span>
+            <span class="badge badge--critical">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></svg>
+              Breakout
+            </span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:var(--space-3); margin-bottom:var(--space-3);">
+            <span class="big-number">$84.31</span>
+            <span style="font-size:var(--text-sm); color:var(--green);">▲ +2.59%</span>
+          </div>
+          <div style="font-size:var(--text-xs); color:var(--text-faint); margin-bottom:var(--space-3);">52W Range: $28.31 — $121.30</div>
+          <div class="chart-wrapper" style="height:200px; padding:0;"><canvas id="silverChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="section-grid section-grid--2" style="margin-top:var(--space-4);">
+        <!-- Gold/Silver Ratio -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Gold/Silver Ratio</span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:var(--space-3); margin-bottom:var(--space-3);">
+            <span class="big-number big-number--teal">61.19</span>
+            <span style="font-size:var(--text-sm); color:var(--text-muted);">Historical avg: ~65</span>
+          </div>
+          <div class="chart-wrapper" style="height:180px; padding:0;"><canvas id="gsRatioChart"></canvas></div>
+        </div>
+
+        <!-- Gold-to-M2 -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Gold-to-M2 Ratio</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">Gold Price</span>
+            <span class="metric-row__value" style="color:var(--gold);">$5,158.70</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">M2 Money Supply</span>
+            <span class="metric-row__value">$22.44T</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">Gold / M2 (per $B)</span>
+            <span class="metric-row__value" style="color:var(--gold);">0.2299</span>
+          </div>
+          <p style="font-size:var(--text-xs); color:var(--text-muted); margin-top:var(--space-3);">Rising ratio indicates gold is repricing against monetary expansion — a key Dalio signal for currency debasement.</p>
+        </div>
+      </div>
+
+      <!-- Central Bank Gold Purchases -->
+      <div class="card" style="margin-top:var(--space-4);">
+        <div class="card__header">
+          <span class="card__title">Central Bank Gold Purchases</span>
+          <span class="badge badge--critical">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            Aggressive
+          </span>
+        </div>
+        <div class="section-grid section-grid--2">
+          <div class="chart-wrapper" style="height:220px; padding:0;"><canvas id="cbGoldChart"></canvas></div>
+          <div>
+            <div class="card__title" style="margin-bottom:var(--space-3);">Top Buyers (2025)</div>
+            <table class="data-table">
+              <thead><tr><th>Country/Fund</th><th>Amount</th><th>Note</th></tr></thead>
+              <tbody>
+                <tr><td>🇵🇱 Poland</td><td style="font-family:var(--font-mono);">102t</td><td style="color:var(--text-muted);">Plans +150t more</td></tr>
+                <tr><td>🇰🇿 Kazakhstan</td><td style="font-family:var(--font-mono);">—</td><td style="color:var(--text-muted);">Top buyer</td></tr>
+                <tr><td>🇦🇿 SOFAZ</td><td style="font-family:var(--font-mono);">—</td><td style="color:var(--text-muted);">Sovereign fund</td></tr>
+                <tr><td>🇧🇷 Brazil</td><td style="font-family:var(--font-mono);">—</td><td style="color:var(--text-muted);">New entrant</td></tr>
+                <tr><td>🇨🇳 China</td><td style="font-family:var(--font-mono);">—</td><td style="color:var(--gold);">14-month streak</td></tr>
+                <tr><td>🇹🇷 Turkey</td><td style="font-family:var(--font-mono);">—</td><td style="color:var(--text-muted);">Consistent buyer</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-banner status-banner--critical" style="margin-top:var(--space-4);">
+        <div class="status-banner__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="status-banner__text">
+          <div class="status-banner__title">CRITICAL — Precious metals in sustained breakout</div>
+          Central banks aggressively accumulating. Gold up 79% from year low. Silver up 198% from year low. Gold/Silver ratio compressing — historically signals acceleration phase.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 4: DEBT & FISCAL ===== -->
+    <section class="tab-panel" id="panel-debt" role="tabpanel">
+      <div class="section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a4 4 0 00-8 0v2"/></svg>
+        Debt &amp; Fiscal Monitor
+      </div>
+
+      <div class="section-grid section-grid--2">
+        <!-- National Debt -->
+        <div class="card" style="text-align:center;">
+          <div class="card__title" style="text-align:left;">National Debt</div>
+          <div class="big-number big-number--red" style="margin:var(--space-4) 0;">$38.5T</div>
+          <div style="font-size:var(--text-sm); color:var(--text-muted);">Thirty-eight point five trillion dollars</div>
+          <div style="font-size:var(--text-xs); color:var(--text-faint); margin-top:var(--space-2);">≈ $115,000 per citizen</div>
+        </div>
+
+        <!-- Interest Cost -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">Interest Cost Dashboard</span>
+            <span class="badge badge--critical">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              Spiraling
+            </span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">FY2025 Interest</span>
+            <span class="metric-row__value" style="color:var(--red);">$970B</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">FY2026 Projected</span>
+            <span class="metric-row__value" style="color:var(--red);">$1T+</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">Weekly Interest Cost</span>
+            <span class="metric-row__value">$11B/week</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">10Y CBO Projection</span>
+            <span class="metric-row__value" style="color:var(--red);">$16.2T</span>
+          </div>
+          <div style="margin-top:var(--space-3); padding:var(--space-3); background:var(--red-dim); border-radius:var(--radius-sm); font-size:var(--text-sm);">
+            <strong style="color:var(--red);">⚠ Interest Exceeds Defense Spending</strong>
+            <div style="color:var(--text-muted); font-size:var(--text-xs); margin-top:2px;">FY26 YTD interest costs +7.4% higher</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debt-to-GDP Chart -->
+      <div class="card" style="margin-top:var(--space-4);">
+        <div class="card__header">
+          <span class="card__title">Debt-to-GDP Trajectory</span>
+        </div>
+        <div style="display:flex; gap:var(--space-6); align-items:baseline; margin-bottom:var(--space-3);">
+          <div>
+            <div style="font-size:var(--text-xs); color:var(--text-faint);">Q4 2025</div>
+            <div style="font-size:var(--text-2xl); font-weight:800; font-family:var(--font-mono); color:var(--red);">122.3%</div>
+          </div>
+          <div>
+            <div style="font-size:var(--text-xs); color:var(--text-faint);">2026 Projected</div>
+            <div style="font-size:var(--text-2xl); font-weight:800; font-family:var(--font-mono); color:var(--red);">126.8%</div>
+          </div>
+          <div>
+            <div style="font-size:var(--text-xs); color:var(--text-faint);">Post-WWII Peak</div>
+            <div style="font-size:var(--text-2xl); font-weight:800; font-family:var(--font-mono); color:var(--text-muted);">119%</div>
+          </div>
+        </div>
+        <div class="chart-wrapper" style="height:220px; padding:0;"><canvas id="debtGdpChart"></canvas></div>
+      </div>
+
+      <!-- Dalio's Binary Choice -->
+      <div class="card" style="margin-top:var(--space-4); border-left:3px solid var(--gold);">
+        <div class="card__title" style="color:var(--gold); margin-bottom:var(--space-3);">Dalio's Binary Choice</div>
+        <div class="quote" style="margin:0;">
+          <div class="quote__text">"Do you print money or do you let a debt crisis happen?"</div>
+          <div class="quote__author">— Ray Dalio</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4); margin-top:var(--space-4);">
+          <div style="padding:var(--space-3); background:var(--orange-dim); border-radius:var(--radius-sm); border:1px solid rgba(245,158,11,0.2);">
+            <div style="font-weight:700; color:var(--orange); font-size:var(--text-sm);">Option A: Print Money</div>
+            <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:4px;">Monetize debt → currency devaluation → inflation → gold surges. QT already ended Nov 2025.</div>
+          </div>
+          <div style="padding:var(--space-3); background:var(--red-dim); border-radius:var(--radius-sm); border:1px solid rgba(239,68,68,0.2);">
+            <div style="font-weight:700; color:var(--red); font-size:var(--text-sm);">Option B: Debt Crisis</div>
+            <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:4px;">Allow defaults → deflationary crash → credit freeze → systemic risk. Politically unthinkable.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-banner status-banner--critical" style="margin-top:var(--space-4);">
+        <div class="status-banner__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="status-banner__text">
+          <div class="status-banner__title">CRITICAL — Interest costs spiraling, debt-to-GDP at post-WWII levels</div>
+          National debt at $38.5T. Interest exceeds defense spending. $11B/week in interest alone. CBO projects $16.2T in interest over next decade. Debt-to-GDP projected to reach 126.8% in 2026.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 5: MONETARY POLICY ===== -->
+    <section class="tab-panel" id="panel-monetary" role="tabpanel">
+      <div class="section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Monetary Policy Monitor
+      </div>
+
+      <div class="section-grid section-grid--2">
+        <!-- M2 Money Supply -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">M2 Money Supply</span>
+            <span class="badge badge--warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Expanding
+            </span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:var(--space-3); margin-bottom:var(--space-2);">
+            <span class="big-number big-number--teal">$22.44T</span>
+            <span style="font-size:var(--text-sm); color:var(--green);">+4.28% YoY</span>
+          </div>
+          <div style="font-size:var(--text-xs); color:var(--text-faint);">Jan 2026 | Prior year: $21.52T</div>
+          <div class="chart-wrapper" style="height:200px; padding:0; margin-top:var(--space-3);"><canvas id="m2Chart"></canvas></div>
+          <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:var(--space-2);">Threshold: 6.5% = Yellow | 10% = Red</div>
+        </div>
+
+        <!-- Monetary Base & Fed -->
+        <div style="display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="card">
+            <div class="card__title">Monetary Base</div>
+            <div class="metric-row">
+              <span class="metric-row__label">Level (Jan 2026)</span>
+              <span class="metric-row__value">$5.40T</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row__label">YoY Change</span>
+              <span class="metric-row__value" style="color:var(--red);">-3.75%</span>
+            </div>
+            <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:var(--space-2);">Still declining but QT ended — base contracting from prior tightening.</div>
+          </div>
+          <div class="card">
+            <div class="card__header">
+              <span class="card__title">Fed Balance Sheet</span>
+              <span class="badge badge--warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 17l5-5-5-5"/></svg>
+                Growing
+              </span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row__label">Total Assets</span>
+              <span class="metric-row__value">$6.63T</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row__label">Since Dec (RMP)</span>
+              <span class="metric-row__value" style="color:var(--orange);">+$93B</span>
+            </div>
+            <div style="padding:var(--space-2) var(--space-3); background:var(--orange-dim); border-radius:var(--radius-sm); margin-top:var(--space-2); font-size:var(--text-xs); color:var(--orange); font-weight:600;">
+              QT ENDED Nov 2025 — Now "Reserve Management Purchases"
+            </div>
+          </div>
+          <div class="card">
+            <div class="card__title">Key Rates</div>
+            <div class="metric-row">
+              <span class="metric-row__label">Fed Funds Rate</span>
+              <span class="metric-row__value">4.33%</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row__label">CPI (Jan 2026)</span>
+              <span class="metric-row__value">326.6</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row__label">Real Rate (est.)</span>
+              <span class="metric-row__value" style="color:var(--green);">~1.3%</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-row__label">M2 Velocity</span>
+              <span class="metric-row__value">~1.4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-banner status-banner--warning" style="margin-top:var(--space-4);">
+        <div class="status-banner__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="status-banner__text">
+          <div class="status-banner__title">WARNING — QT ended, Fed quietly expanding balance sheet, M2 growing</div>
+          M2 at $22.44T growing 4.28% YoY. Fed balance sheet has grown $93B since "Reserve Management Purchases" began. QT ended Nov 2025. The monetary floodgates are opening quietly.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 6: CAPITAL WARS ===== -->
+    <section class="tab-panel" id="panel-capitalwars" role="tabpanel">
+      <div class="section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM3.5 10H5V8.5C5 7.67 4.33 7 3.5 7S2 7.67 2 8.5 2.67 10 3.5 10z"/><path d="M9.5 10c.83 0 1.5-.67 1.5-1.5v-5C11 2.67 10.33 2 9.5 2S8 2.67 8 3.5v5c0 .83.67 1.5 1.5 1.5z"/><path d="M2 13.5V12a2 2 0 012-2h16a2 2 0 012 2v1.5"/><path d="M2 13.5C2 18.19 5.81 22 10.5 22h3c4.69 0 8.5-3.81 8.5-8.5"/></svg>
+        Capital Wars Monitor
+      </div>
+
+      <div class="card">
+        <div class="card__title" style="margin-bottom:var(--space-3);">What Are Capital Wars?</div>
+        <p style="font-size:var(--text-sm); color:var(--text-muted); line-height:1.7;">
+          In Dalio's framework, <strong style="color:var(--text-primary);">capital wars</strong> occur when nations weaponize financial systems — freezing assets, imposing sanctions, restricting capital flows, and building alternative payment systems. This erodes trust in the dominant reserve currency and accelerates de-dollarization. Capital wars often precede or accompany military conflicts.
+        </p>
+      </div>
+
+      <div class="section-grid section-grid--2" style="margin-top:var(--space-4);">
+        <!-- Indicators -->
+        <div class="card">
+          <div class="card__title" style="margin-bottom:var(--space-3);">Key Indicators</div>
+          <div class="metric-row">
+            <span class="metric-row__label">Foreign Holdings of US Treasuries</span>
+            <span class="metric-row__value" style="color:var(--orange);">↓ Declining</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">CIPS Adoption (SWIFT alt.)</span>
+            <span class="metric-row__value" style="color:var(--orange);">↑ Growing</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">USD Share of Reserves</span>
+            <span class="metric-row__value" style="color:var(--red);">~57% ↓</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">Sanctions Events (2022+)</span>
+            <span class="metric-row__value" style="color:var(--red);">Accelerating</span>
+          </div>
+          <div class="metric-row">
+            <span class="metric-row__label">Capital Flow Restrictions</span>
+            <span class="metric-row__value" style="color:var(--orange);">Increasing</span>
+          </div>
+        </div>
+
+        <!-- Key Events Timeline -->
+        <div class="card">
+          <div class="card__title" style="margin-bottom:var(--space-3);">Key Events Timeline</div>
+          <div class="timeline" style="padding-left:var(--space-6);">
+            <div class="timeline__item completed">
+              <div class="timeline__dot" style="left:-17px;"></div>
+              <div class="timeline__stage">Feb 2022</div>
+              <div class="timeline__title">Russia Sanctions</div>
+              <div class="timeline__desc">$300B+ Russian reserves frozen. SWIFT disconnection. Precedent set for weaponizing dollar system.</div>
+            </div>
+            <div class="timeline__item completed">
+              <div class="timeline__dot" style="left:-17px;"></div>
+              <div class="timeline__stage">2023</div>
+              <div class="timeline__title">De-dollarization Push</div>
+              <div class="timeline__desc">BRICS expansion. Oil traded in non-USD currencies. Central banks accelerate gold purchases.</div>
+            </div>
+            <div class="timeline__item completed">
+              <div class="timeline__dot" style="left:-17px;"></div>
+              <div class="timeline__stage">2024</div>
+              <div class="timeline__title">CIPS Expansion</div>
+              <div class="timeline__desc">China's CIPS processes record volumes. More nations join non-dollar trade arrangements.</div>
+            </div>
+            <div class="timeline__item active">
+              <div class="timeline__dot" style="left:-17px;"></div>
+              <div class="timeline__stage">2025-2026</div>
+              <div class="timeline__title" style="color:var(--orange);">Capital War Escalation</div>
+              <div class="timeline__desc">Tariff wars, tech restrictions, financial fragmentation accelerating. USD share of reserves at ~57%.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reserve Currency Chart -->
+      <div class="card" style="margin-top:var(--space-4);">
+        <div class="card__header">
+          <span class="card__title">USD Share of Global Reserves</span>
+        </div>
+        <div class="chart-wrapper" style="height:200px; padding:0;"><canvas id="reserveChart"></canvas></div>
+      </div>
+
+      <div class="quote" style="margin-top:var(--space-4);">
+        <div class="quote__text">"It would be very easy to go over the brink into a capital war."</div>
+        <div class="quote__author">— Ray Dalio</div>
+      </div>
+
+      <div class="status-banner status-banner--warning" style="margin-top:var(--space-4);">
+        <div class="status-banner__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="status-banner__text">
+          <div class="status-banner__title">WARNING — De-dollarization accelerating, capital war rhetoric intensifying</div>
+          Foreign holdings of US Treasuries declining. CIPS adoption growing. USD share of global reserves down to ~57% from ~70%. Multiple nations building alternative payment infrastructure.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 7: CURRENCY & DOLLAR ===== -->
+    <section class="tab-panel" id="panel-currency" role="tabpanel">
+      <div class="section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Currency &amp; Dollar Monitor
+      </div>
+
+      <div class="section-grid section-grid--2">
+        <!-- DXY Chart -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">DXY Dollar Index</span>
+            <span class="badge badge--warning">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg>
+              Weakening
+            </span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:var(--space-3); margin-bottom:var(--space-3);">
+            <span class="big-number">98.86</span>
+            <span style="font-size:var(--text-sm); color:var(--red);">▼ -0.13%</span>
+          </div>
+          <div style="font-size:var(--text-xs); color:var(--text-faint); margin-bottom:var(--space-3);">52W Range: 95.55 — 104.68</div>
+          <div class="chart-wrapper" style="height:200px; padding:0;"><canvas id="dxyChart"></canvas></div>
+        </div>
+
+        <!-- USD Reserve Share -->
+        <div class="card">
+          <div class="card__header">
+            <span class="card__title">USD Share of Global Reserves</span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:var(--space-3); margin-bottom:var(--space-3);">
+            <span class="big-number big-number--red">~57%</span>
+            <span style="font-size:var(--text-sm); color:var(--red);">Down from ~70%</span>
+          </div>
+          <div class="chart-wrapper" style="height:200px; padding:0;"><canvas id="usdShareChart"></canvas></div>
+          <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:var(--space-2);">Long-term decline in USD's share of allocated global foreign exchange reserves.</div>
+        </div>
+      </div>
+
+      <!-- Yield Curve -->
+      <div class="card" style="margin-top:var(--space-4);">
+        <div class="card__header">
+          <span class="card__title">Treasury Yield Curve (Mar 5, 2026)</span>
+          <span class="badge badge--warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/></svg>
+            Normalizing
+          </span>
+        </div>
+        <div class="chart-wrapper" style="height:220px; padding:0;"><canvas id="yieldCurveChart"></canvas></div>
+        <div class="yield-info">
+          <div class="yield-info__item">
+            <div class="yield-info__tenor">1M</div>
+            <div class="yield-info__rate">3.75%</div>
+          </div>
+          <div class="yield-info__item">
+            <div class="yield-info__tenor">3M</div>
+            <div class="yield-info__rate">3.70%</div>
+          </div>
+          <div class="yield-info__item">
+            <div class="yield-info__tenor">1Y</div>
+            <div class="yield-info__rate">3.59%</div>
+          </div>
+          <div class="yield-info__item">
+            <div class="yield-info__tenor">2Y</div>
+            <div class="yield-info__rate">3.57%</div>
+          </div>
+          <div class="yield-info__item">
+            <div class="yield-info__tenor">5Y</div>
+            <div class="yield-info__rate">3.72%</div>
+          </div>
+          <div class="yield-info__item">
+            <div class="yield-info__tenor">10Y</div>
+            <div class="yield-info__rate" style="color:var(--gold);">4.13%</div>
+          </div>
+          <div class="yield-info__item">
+            <div class="yield-info__tenor">30Y</div>
+            <div class="yield-info__rate" style="color:var(--orange);">4.74%</div>
+          </div>
+        </div>
+        <div style="margin-top:var(--space-4); font-size:var(--text-sm); color:var(--text-muted);">
+          <strong>Yield Curve Shape:</strong> Normal (upward sloping). Short end inverted briefly at 1M-2Y. Long end steepening — 10Y-2Y spread at +56bp. The curve has <strong style="color:var(--orange);">un-inverted</strong>, which historically precedes recessions by 6-18 months.
+        </div>
+      </div>
+
+      <div class="status-banner status-banner--warning" style="margin-top:var(--space-4);">
+        <div class="status-banner__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="status-banner__text">
+          <div class="status-banner__title">WARNING — Dollar weakening, reserve status eroding</div>
+          DXY at 98.86, down from 104.68 high. USD share of global reserves declining from ~70% to ~57%. Yield curve normalizing — historically a recession signal. Real yields positive but compressing.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 8: PORTFOLIO MAP ===== -->
+    <section class="tab-panel" id="panel-portfolio" role="tabpanel">
+      <div class="section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+        Portfolio Map — Dalio's 3 Buckets
+      </div>
+
+      <div class="quote" style="margin-bottom:var(--space-4);">
+        <div class="quote__text">"Bucket 1: Pricing power businesses. Bucket 2: Hard stores of value. Bucket 3: Dry powder."</div>
+        <div class="quote__author">— Ray Dalio, on crisis portfolio construction</div>
+      </div>
+
+      <div class="section-grid section-grid--2">
+        <!-- Donut Chart -->
+        <div class="card" style="display:flex; flex-direction:column; align-items:center;">
+          <div class="card__title" style="align-self:flex-start; margin-bottom:var(--space-4);">Allocation Overview</div>
+          <div style="width:260px; height:260px; position:relative;">
+            <canvas id="portfolioDonut"></canvas>
+          </div>
+          <div class="donut-legend" style="margin-top:var(--space-4);">
+            <div class="donut-legend__item">
+              <div class="donut-legend__swatch" style="background:var(--teal);"></div>
+              <span>Bucket 1: Pricing Power — 25.4%</span>
+            </div>
+            <div class="donut-legend__item">
+              <div class="donut-legend__swatch" style="background:var(--gold);"></div>
+              <span>Bucket 2: Hard Assets — 19.2%</span>
+            </div>
+            <div class="donut-legend__item">
+              <div class="donut-legend__swatch" style="background:var(--green);"></div>
+              <span>Bucket 3: Dry Powder — 33.9%</span>
+            </div>
+            <div class="donut-legend__item">
+              <div class="donut-legend__swatch" style="background:#a78bfa;"></div>
+              <span>Other/Growth — 21.5%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bucket Details -->
+        <div style="display:flex; flex-direction:column; gap:var(--space-4);">
+          <div class="card" style="border-left:3px solid var(--teal);">
+            <div class="card__header">
+              <span class="card__title" style="color:var(--teal);">Bucket 1 — Pricing Power</span>
+              <span style="font-family:var(--font-mono); font-weight:700; color:var(--teal);">25.4%</span>
+            </div>
+            <p style="font-size:var(--text-xs); color:var(--text-muted); margin-bottom:var(--space-2);">Energy, commodity producers, dividend aristocrats with pricing power</p>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <span class="bucket-tag bucket-tag--1">XLE</span>
+              <span class="bucket-tag bucket-tag--1">PTT</span>
+              <span class="bucket-tag bucket-tag--1">DBA</span>
+              <span class="bucket-tag bucket-tag--1">INFR</span>
+              <span class="bucket-tag bucket-tag--1">1DIV</span>
+              <span class="bucket-tag bucket-tag--1">QDVW</span>
+              <span class="bucket-tag bucket-tag--1">KKP</span>
+            </div>
+          </div>
+
+          <div class="card" style="border-left:3px solid var(--gold);">
+            <div class="card__header">
+              <span class="card__title" style="color:var(--gold);">Bucket 2 — Hard Assets</span>
+              <span style="font-family:var(--font-mono); font-weight:700; color:var(--gold);">19.2%</span>
+            </div>
+            <p style="font-size:var(--text-xs); color:var(--text-muted); margin-bottom:var(--space-2);">Gold, silver miners, Bitcoin, broad commodities</p>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <span class="bucket-tag bucket-tag--2">Gold 16%</span>
+              <span class="bucket-tag bucket-tag--2">SILJ 0.2%</span>
+              <span class="bucket-tag bucket-tag--2">BTC 1%</span>
+              <span class="bucket-tag bucket-tag--2">GCC 2%</span>
+            </div>
+          </div>
+
+          <div class="card" style="border-left:3px solid var(--green);">
+            <div class="card__header">
+              <span class="card__title" style="color:var(--green);">Bucket 3 — Dry Powder</span>
+              <span style="font-family:var(--font-mono); font-weight:700; color:var(--green);">33.9%</span>
+            </div>
+            <p style="font-size:var(--text-xs); color:var(--text-muted); margin-bottom:var(--space-2);">Fixed deposits, money market, short-duration bonds</p>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <span class="bucket-tag bucket-tag--3">KKP-PLUS 5.3%</span>
+              <span class="bucket-tag bucket-tag--3">SGD FD 6.5%</span>
+              <span class="bucket-tag bucket-tag--3">THB FD 21%</span>
+              <span class="bucket-tag bucket-tag--3">VAYU1 1.1%</span>
+            </div>
+          </div>
+
+          <div class="card" style="border-left:3px solid #a78bfa;">
+            <div class="card__header">
+              <span class="card__title" style="color:#a78bfa;">Other / Growth</span>
+              <span style="font-family:var(--font-mono); font-weight:700; color:#a78bfa;">21.5%</span>
+            </div>
+            <p style="font-size:var(--text-xs); color:var(--text-muted); margin-bottom:var(--space-2);">Global value/EM equity, private equity</p>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <span class="bucket-tag bucket-tag--4">VAPX 2%</span>
+              <span class="bucket-tag bucket-tag--4">DXJ 2%</span>
+              <span class="bucket-tag bucket-tag--4">IEEM 1%</span>
+              <span class="bucket-tag bucket-tag--4">PE 3.3%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison & Rebalancing -->
+      <div class="card" style="margin-top:var(--space-4);">
+        <div class="card__header">
+          <span class="card__title">Dalio Recommendation vs. Current Allocation</span>
+        </div>
+        <div class="chart-wrapper" style="height:250px; padding:0;"><canvas id="comparisonChart"></canvas></div>
+        <div style="margin-top:var(--space-4);">
+          <div class="card__title" style="margin-bottom:var(--space-3);">Rebalancing Suggestions (Stage 6)</div>
+          <ul style="font-size:var(--text-sm); color:var(--text-muted); line-height:1.8; padding-left:var(--space-5); list-style:disc;">
+            <li><strong style="color:var(--gold);">Increase Hard Assets (Bucket 2):</strong> At 19.2%, this is below Dalio's ~30% recommendation for Stage 6. Consider increasing gold and adding more commodity exposure.</li>
+            <li><strong style="color:var(--green);">Dry Powder is strong:</strong> 33.9% provides excellent optionality. Consider deploying 5-10% into hard assets on dips.</li>
+            <li><strong style="color:var(--teal);">Pricing Power is well-positioned:</strong> 25.4% in energy/dividend stocks aligns with Dalio's framework.</li>
+            <li><strong style="color:#a78bfa;">Reduce Growth/EM:</strong> 21.5% in growth exposure may be high for Stage 6. Consider trimming into hard assets or dry powder.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <span>Dalio Crisis Monitor V2 — Data as of Mar 8, 2026</span>
+    <a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">Created with Perplexity Computer</a>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
